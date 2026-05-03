@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Study Smart</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: radial-gradient(circle at center, #1a0033, #020617);
+    color: white;
+    text-align: center;
+    overflow: hidden;
+}
+
+/* BETA BADGE */
+.beta {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    background: rgba(255,0,255,0.2);
+    border: 1px solid #ff00ff;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-size: 12px;
+    box-shadow: 0 0 10px #ff00ff;
+}
+
+/* STARTSCREEN */
+#startscreen {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 1;
+    transition: opacity 0.8s ease;
+}
+
+/* NEON BOX */
+.neon-box {
+    border: 3px solid #ff00ff;
+    padding: 50px;
+    border-radius: 30px;
+    box-shadow: 0 0 25px #ff00ff, 0 0 80px #ff00ff;
+    animation: glow 2s infinite alternate;
+    transform: translateY(0);
+    transition: transform 0.5s ease;
+}
+
+.neon-box:hover {
+    transform: translateY(-5px);
+}
+
+@keyframes glow {
+    from { box-shadow: 0 0 25px #ff00ff; }
+    to { box-shadow: 0 0 80px #ff00ff; }
+}
+
+h1 {
+    font-size: 42px;
+    text-shadow: 0 0 20px #00ffff;
+}
+
+.subtitle {
+    opacity: 0.8;
+    margin-bottom: 25px;
+}
+
+/* BUTTON */
+.start-btn {
+    padding: 15px 35px;
+    border: none;
+    border-radius: 15px;
+    background: #00ffff;
+    color: black;
+    font-size: 18px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 20px #00ffff;
+}
+
+.start-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 50px #00ffff;
+}
+
+/* GAME SCREEN */
+#game {
+    display: none;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.8s ease;
+}
+
+.show {
+    display: block !important;
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+}
+
+button {
+    padding: 10px 20px;
+    margin: 10px;
+    border: none;
+    border-radius: 10px;
+    background: #22c55e;
+    color: white;
+    cursor: pointer;
+    transition: 0.3s;
+    box-shadow: 0 0 10px #22c55e;
+}
+
+button:hover {
+    transform: scale(1.08);
+    box-shadow: 0 0 25px #22c55e;
+}
+
+.rank {
+    color: #00ffff;
+    text-shadow: 0 0 10px #00ffff;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="beta">Spiel in Beta</div>
+
+<!-- STARTSCREEN -->
+<div id="startscreen">
+    <div class="neon-box">
+        <h1>level up dein Wissen 🎮</h1>
+        <p class="subtitle">lerne smarter. werde stärker.</p>
+        <button class="start-btn" onclick="startGame()">START</button>
+    </div>
+</div>
+
+<!-- GAME -->
+<div id="game">
+    <h1>🎮 Study Smart</h1>
+    <p>Joi,Chrisi & Mehrin</p>
+
+    <p id="rank" class="rank">Rank: Beginner</p>
+    <p id="level">Level: 1</p>
+    <p id="xp">XP: 0</p>
+
+    <h2 id="question"></h2>
+    <div id="answers"></div>
+
+    <p id="result"></p>
+</div>
+
+<!-- SOUND -->
+<audio id="correctSound" src="https://www.soundjay.com/buttons/sounds/button-3.mp3"></audio>
+
+<script>
+
+function startGame() {
+    const start = document.getElementById("startscreen");
+    const game = document.getElementById("game");
+
+    start.style.opacity = "0";
+
+    setTimeout(() => {
+        start.style.display = "none";
+        game.classList.add("show");
+    }, 800);
+}
+
+// GAME LOGIC
+let xp = 0;
+let level = 1;
+
+function getRank(level) {
+    if (level < 3) return "Beginner";
+    if (level < 6) return "Learner";
+    if (level < 10) return "Advanced";
+    return "Mastermind";
+}
+
+const questions = [
+    {q:"Was ist 8+6?",a:["12","14","16"],c:1},
+    {q:"Hauptstadt von Italien?",a:["Rom","Paris","Berlin"],c:0},
+    {q:"Was ist H2O?",a:["Wasser","Feuer","Luft"],c:0}
+];
+
+let current = 0;
+
+function loadQuestion() {
+    let q = questions[current];
+    document.getElementById("question").innerText = q.q;
+
+    let answersDiv = document.getElementById("answers");
+    answersDiv.innerHTML = "";
+
+    q.a.forEach((answer, index) => {
+        let btn = document.createElement("button");
+        btn.innerText = answer;
+        btn.onclick = () => checkAnswer(index);
+        answersDiv.appendChild(btn);
+    });
+
+    updateStats();
+}
+
+function checkAnswer(index) {
+    let q = questions[current];
+    let result = document.getElementById("result");
+
+    if (index === q.c) {
+        xp += 20;
+        document.getElementById("correctSound").play();
+        result.innerText = "✅ Richtig!";
+        level = Math.floor(xp / 60) + 1;
+    } else {
+        result.innerText = "❌ Falsch!";
+    }
+
+    current = (current + 1) % questions.length;
+    setTimeout(loadQuestion, 1000);
+}
+
+function updateStats() {
+    document.getElementById("xp").innerText = "XP: " + xp;
+    document.getElementById("level").innerText = "Level: " + level;
+    document.getElementById("rank").innerText = "Rank: " + getRank(level);
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
